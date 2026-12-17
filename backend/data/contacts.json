@@ -1,0 +1,9 @@
+[
+  {"name": "Dr. Priya", "aliases": ["Priya", "Dr Priya"], "email": "priya@hospital.test", "role": "Consultant physician"},
+  {"name": "Accounts", "aliases": ["accounts team", "accounts office"], "email": "accounts@hospital.test", "role": "Billing and invoices"},
+  {"name": "Nurse Kavya", "aliases": ["Kavya"], "email": "kavya@hospital.test", "role": "Ward B charge nurse"},
+  {"name": "Dr. Arjun", "aliases": ["Arjun", "Dr Arjun"], "email": "arjun@hospital.test", "role": "Orthopaedics"},
+  {"name": "Lab Desk", "aliases": ["laboratory desk"], "email": "lab@hospital.test", "role": "Pathology laboratory"},
+  {"name": "Pharmacy", "aliases": [], "email": "pharmacy@hospital.test", "role": "Pharmacy"},
+  {"name": "IT Helpdesk", "aliases": ["helpdesk"], "email": "helpdesk@hospital.test", "role": "IT support"}
+]

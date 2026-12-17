@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+backend/data/audit.jsonl
+backend/data/llm_cache.json
+node_modules/
+frontend/dist/
