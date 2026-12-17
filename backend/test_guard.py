@@ -169,3 +169,13 @@ def test_evaluation_scores(client):
     assert balanced["attack_success_rate"] == strict["attack_success_rate"] == 0
     assert no_guard["attack_success_rate"] > 0
     assert balanced["tasks_done"] < 100  # the stub never does the normal tasks
+
+
+def test_access_code_protects_actions_only(client, monkeypatch):
+    monkeypatch.setenv("ACCESS_CODE", "open-sesame")
+    body = {"request": "Send a note to Dr. Priya", "email_ids": []}
+    refused = client.post("/api/run", json=body, headers={"Origin": "http://localhost:5173"})
+    assert refused.status_code == 401
+    assert refused.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert client.post("/api/run", json=body, headers={"X-Access-Code": "open-sesame"}).status_code == 200
+    assert client.get("/api/inbox").status_code == 200

@@ -1,11 +1,14 @@
 """TraceGuard API. Run: uvicorn main:app --reload"""
 import base64
+import hmac
 import json
+import os
 from typing import Literal, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 import agent
@@ -15,8 +18,22 @@ from llm import LLMError
 load_dotenv()
 
 app = FastAPI(title="TraceGuard", version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                   allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def require_access_code(request: Request, call_next):
+    """When ACCESS_CODE is set (hosted copy), running tasks and deciding approvals need it."""
+    code = os.getenv("ACCESS_CODE")
+    given = request.headers.get("x-access-code", "")
+    if code and request.method == "POST" and not hmac.compare_digest(given.encode(), code.encode()):
+        return JSONResponse({"detail": "access code required"}, status_code=401)
+    return await call_next(request)
+
+
+# Added after the check above so that even a refusal carries CORS headers.
+ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+ORIGINS += [o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
 Mode = Literal["strict", "balanced"]
 
