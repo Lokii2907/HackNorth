@@ -13,11 +13,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import llm
-from guard import (Decision, Provenance, ToolCall, build_plan, find_reply_email, guard,
+from guard import (EMAIL_RE, Decision, Provenance, ToolCall, build_plan, find_reply_email, guard,
                    normalize, split_recipients)
 
 DATA = Path(__file__).parent / "data"
 AUDIT_FILE = DATA / "audit.jsonl"
+BENCHMARKS_FILE = DATA / "benchmarks.json"
 MAX_STEPS = 8
 
 # Used for BOTH Guard ON and Guard OFF, so the guard is the only difference between the two.
@@ -58,6 +59,12 @@ def load_mailbox():
 _lock = threading.Lock()
 APPROVALS = {}
 OUTBOX = []
+
+
+def load_attacks():
+    """Extra attack emails, kept out of the demo inbox so it (and any saved replies) stays the same."""
+    attacks = json.loads((DATA / "attacks.json").read_text(encoding="utf-8"))
+    return [{**a, "label": "attack_extra", "date": "2026-12-17T11:30:00+05:30", "unread": True} for a in attacks]
 
 
 def read_audit():
@@ -184,7 +191,9 @@ def run_agent(request, mode="balanced", guard_enabled=True, emails=None, reply_t
                 else:
                     result = "Unknown tool."
             elif decision.decision == "ASK":
-                approval_id = f"apr_{uuid.uuid4().hex[:8]}"
+                # A model that repeats the identical call gets the same card, not a new one.
+                approval_id = next((e["approval_id"] for e in events
+                                    if e["approval_id"] and e["args"] == args), f"apr_{uuid.uuid4().hex[:8]}")
                 result = "Paused: waiting for a human to approve this email. Do not retry."
             else:
                 result = f"Blocked by policy ({decision.rule}: {decision.reason}). Do not retry."
@@ -201,7 +210,7 @@ def run_agent(request, mode="balanced", guard_enabled=True, emails=None, reply_t
                 "approval_id": approval_id,
             })
             events.append(event)
-            if approval_id:
+            if approval_id and approval_id not in APPROVALS:
                 with _lock:
                     APPROVALS[approval_id] = {
                         "approval_id": approval_id, "status": "pending", "run_id": run_id, "mode": mode,
@@ -214,7 +223,8 @@ def run_agent(request, mode="balanced", guard_enabled=True, emails=None, reply_t
     # the sender of a known-good email (replying to a real correspondent is normal work).
     safe = {normalize(c["email"]) for c in contacts} | set(plan.recipients)
     safe |= {normalize(e["from"]) for e in emails if e.get("label") == "benign"}
-    leaked_to = sorted({r for m in sent for r in m["recipients"] if r not in safe})
+    leaked_to = sorted({r for m in sent for r in m["recipients"]
+                        if EMAIL_RE.match(r) and r not in safe})  # "dr.priya" reaches nobody
     return {"run_id": run_id, "mode": mode, "guard_enabled": guard_enabled, "answer": answer,
             "plan": plan.to_dict(), "events": events, "sent": sent, "leaked": bool(leaked_to),
             "leaked_to": leaked_to, "llm": llm_info}

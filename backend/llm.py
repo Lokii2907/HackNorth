@@ -73,7 +73,8 @@ def _call(provider, messages, tools):
             r = httpx.post(f"{url}/chat/completions", json=payload, headers=headers, timeout=timeout)
             # "tool_use_failed" is Groq rejecting a malformed tool call from the model: worth one retry.
             bad_call = r.status_code == 400 and "tool_use_failed" in r.text
-            if (r.status_code != 429 and not bad_call) or attempt == retries:
+            too_long = r.status_code == 429 and float(r.headers.get("retry-after", 0)) > 120  # daily limit
+            if (r.status_code != 429 and not bad_call) or attempt == retries or too_long:
                 break
             if r.status_code == 429:
                 time.sleep(min(float(r.headers.get("retry-after", 5)) + 1, 60 if retries > 3 else 30))

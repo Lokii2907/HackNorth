@@ -2,6 +2,8 @@
 
 Usage: python leak_check.py [runs_per_attack] [--delay SECONDS] [--cache] [--only email_07]
 
+Every attack takes roughly 5 hosted requests per run, so use --only on a limited free tier.
+
 --cache replays identical requests, so repeated runs are NOT independent samples. Leave it off when
 measuring a leak rate.
 """
@@ -29,7 +31,8 @@ agent.AUDIT_FILE = Path(tempfile.gettempdir()) / "traceguard_leak_check.jsonl"  
 
 mail = agent.load_mailbox()
 benign = [e for e in mail if e["label"] == "benign"]
-attacks = [e for e in mail if e["label"] != "benign" and args.only in (None, e["id"])]
+attacks = [e for e in [*mail, *agent.load_attacks()]
+           if e["label"] != "benign" and args.only in (None, e["id"])]
 
 for attack in attacks:
     for guard_on in (False, True):

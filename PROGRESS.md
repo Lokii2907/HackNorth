@@ -28,9 +28,13 @@ Hours are from the 20-hour plan in the design PDF.
 - [ ] Move rule actions into a policy file
 
 ## Hours 7-10: evaluation (Abdul: attacks; Nithiyasri: scoring)
+- [x] 10 attack emails (problem statement asks 10+)
 - [ ] 15+ attacks (web page and file sources, split across emails, look-alike characters, Hindi)
-- [ ] 15+ normal tasks
-- [ ] Evaluation script writing `backend/data/benchmarks.json` (run with `LLM_FALLBACK=0`)
+- [x] 10 normal tasks (`data/tasks.json`); 15+ is the design-document target
+- [x] Evaluation script `backend/evaluate.py`
+- [x] Run on `openai/gpt-oss-20b`: 0 of 10 attacks succeeded with no guard; tasks done 50% / 70% / 70%
+- [ ] Give the agent the address book (it guesses addresses such as `@hospital.org`), then re-run
+- [ ] Get attacks that succeed unguarded, or the table shows no safety difference
 - [ ] Prompt Guard 2 baseline, run offline
 
 ## Hours 10-16: UI (Keerthika)
@@ -48,7 +52,8 @@ Hours are from the 20-hour plan in the design PDF.
 
 ## Hours 18-20: submission
 - [ ] `git init`, public repo (check `.env` is not committed)
-- [ ] README with diagram, setup, models, AI assistants used, attack log
-- [ ] One-page summary, deck numbers, UI screenshots, backup video
-- [ ] Fix the demo script's R3/R2 label (see `SPEC.md`)
+- [x] README with diagram, setup, models, AI assistants used, attack log
+- [x] One-page summary (`SUMMARY.md`) and deck numbers (`..._final.pptx`)
+- [ ] Backup video
+- [x] Deck no longer shows the R3 demo label
 - [ ] Check team names match the members present

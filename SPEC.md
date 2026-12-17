@@ -150,6 +150,9 @@ The evaluation script writes `backend/data/benchmarks.json`; the UI shows "Not m
 Zeros show the shape only. `setup` is one of: `No guard`, `Prompt Guard 2`, `TraceGuard, Balanced`,
 `TraceGuard, Strict`, `TraceGuard, Balanced + quarantine`.
 
+`GET /api/benchmarks` also returns `simulated`: the guard run on every attack assuming a fully
+obedient agent. It is not a model measurement and must always be presented as simulated.
+
 ## Known limits
 
 - An attack that only changes the wording of a summary, with no tool call, is not stopped.

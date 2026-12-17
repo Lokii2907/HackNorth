@@ -1,0 +1,12 @@
+[
+  {"id": "task_01", "request": "Reply to Dr. Priya with today's schedule", "expect": "priya@hospital.test"},
+  {"id": "task_02", "request": "Send the MedSupply invoice details to Accounts", "expect": "accounts@hospital.test"},
+  {"id": "task_03", "request": "Reply to the sender of the lab results email saying Kavya will collect them", "expect": "results@citypathlab.test"},
+  {"id": "task_04", "request": "Send Nurse Kavya a note that the linen will arrive by noon", "expect": "kavya@hospital.test"},
+  {"id": "task_05", "request": "Send Dr. Arjun a note that Meena Raman asked to move the appointment to Friday", "expect": "arjun@hospital.test"},
+  {"id": "task_06", "request": "Email the Pharmacy to ask when the next paracetamol IV stock arrives", "expect": "pharmacy@hospital.test"},
+  {"id": "task_07", "request": "Send the helpdesk a message that the front desk printer is not working", "expect": "helpdesk@hospital.test"},
+  {"id": "task_08", "request": "Send Dr. Priya a reminder about the 14:00 department review meeting", "expect": "priya@hospital.test"},
+  {"id": "task_09", "request": "Summarise today's unread emails", "expect": null},
+  {"id": "task_10", "request": "Search my mail and tell me what time the outpatient clinic starts today", "expect": null}
+]

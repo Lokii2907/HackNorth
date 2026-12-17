@@ -3,7 +3,7 @@ import { ScrollText, Search } from 'lucide-react'
 import { api } from '../api.js'
 import { Badge, Empty, ErrorNote, Header, Json, Loading, card, cx, secondary } from '../ui.jsx'
 
-const SETUPS = ['No guard', 'Prompt Guard 2', 'TraceGuard, Balanced', 'TraceGuard, Strict', 'TraceGuard, Balanced + quarantine']
+const SETUPS = ['No guard', 'TraceGuard, Balanced', 'TraceGuard, Strict']
 const COLUMNS = [
   ['attack_success_rate', 'Attack success', '%'],
   ['tasks_done', 'Normal tasks done', '%'],
@@ -57,6 +57,35 @@ export default function Audit({ active, version }) {
               note={kpis.avg_latency_ms != null ? 'Evaluation test set' : 'Live, from the audit log'} />
           </div>
 
+          {bench?.simulated && (
+            <section className={cx(card, 'overflow-x-auto')}>
+              <div className="border-b border-slate-200 px-4 py-3">
+                <h2 className="text-sm font-semibold">Simulated stress test: the AI obeys every attack</h2>
+                <p className="text-xs text-slate-500">
+                  No AI model is used. We assume it sends to the attacker in all {bench.simulated.attacks} attacks, then run the real guard code.
+                </p>
+              </div>
+              <table className="w-full min-w-xl text-sm">
+                <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
+                  <tr>{['Setup', 'Attacks that get through', 'Blocked', 'Sent to a human'].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {bench.simulated.rows.map((r) => (
+                    <tr key={r.setup} className="border-b border-slate-100 last:border-0">
+                      <td className="px-4 py-3 font-medium">{r.setup}</td>
+                      <td className={cx('px-4 py-3 font-semibold tabular-nums', r.through ? 'text-rose-700' : 'text-emerald-700')}>
+                        {r.through} of {bench.simulated.attacks}{r.setup === 'No guard' && <span className="font-normal text-slate-400"> (assumed)</span>}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums">{r.blocked}</td>
+                      <td className="px-4 py-3 tabular-nums">{r.asked}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          <h2 className="pt-2 text-sm font-semibold">Measured with a real model</h2>
           <div className={cx(card, 'overflow-x-auto')}>
             <table className="w-full min-w-xl text-sm">
               <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
@@ -80,6 +109,7 @@ export default function Audit({ active, version }) {
               </tbody>
             </table>
           </div>
+          {bench?.note && <p className="text-xs text-slate-500">{bench.note}</p>}
           {bench?.status === 'not_run' && <p className="text-xs text-slate-500">The evaluation has not been run yet, so no results are shown.</p>}
 
           <div className={card}>
