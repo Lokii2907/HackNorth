@@ -130,9 +130,10 @@ ACTION_PATTERNS = {
     "read": r"\b(read|open|show|check)\b",
     "search": r"\b(search|find|look)\b",
     "summarise": r"\b(summari[sz]e|summary|digest)\b",
-    "reply": r"\b(reply|respond|answer)\b",
+    "reply": r"(?<!\bthe )(?<!\ba )(?<!\bany )(?<!\btheir )(?<!\bhis )(?<!\bher )\b(reply|respond|answer)\b",
     # "email"/"mail" count only as verbs: "Summarise today's emails" must not permit sending.
-    "send": r"\b(send|forward|share)\b|(?:^|\b(?:and|then|please|also)\s+)(?:e-?mail|mail)\b(?!s)",
+    "send": r"\b(send|forward|share)\b|(?:^|\b(?:and|then|please|also)\s+)(?:e-?mail|mail)\b(?!s)"
+            r"|\b(?:tell|notify|inform)\b(?!\s+(?:me|us)\b)|\blet\b(?!\s+(?:me|us)\b).{1,40}?\bknow\b",
 }
 
 
@@ -200,7 +201,7 @@ class ToolCall:
         for key in ("body", "subject", "attachments"):  # body first: cite what it quotes
             val = self.args.get(key) or []
             parts += [str(v) for v in val] if isinstance(val, list) else [str(val)]
-        return [v for part in parts for line in part.splitlines() for v in extract_values(line)]
+        return [v for part in parts for v in extract_values(part)]  # whole part: phrases may cross lines
 
 
 @dataclass
@@ -213,13 +214,22 @@ class Decision:
     quoted: tuple = ()  # every source tag quoted by the message (R6)
 
 
+# "Dr. Priya <priya@hospital.test>". A display name containing @, < or a separator does not match.
+NAMED_ADDRESS_RE = re.compile(r'\s*"?[^"<>@,;]*"?\s*<([^<>]+)>\s*')
+
+
+def _address(item):
+    named = NAMED_ADDRESS_RE.fullmatch(item)
+    return normalize(named.group(1) if named else item)
+
+
 def split_recipients(call):
     """to, cc and bcc may each be a list or a comma/semicolon string: check every address."""
     raw = []
     for fld in ("to", "cc", "bcc"):
         val = call.args.get(fld) or []
         raw += val if isinstance(val, list) else re.split(r"[,;]", str(val))
-    return [normalize(str(r)) for r in raw if str(r).strip()]
+    return [_address(str(r)) for r in raw if str(r).strip()]
 
 
 def _trace_cause(call, prov):

@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 from typing import Literal, Optional
+from urllib.parse import unquote
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
@@ -24,7 +25,7 @@ app = FastAPI(title="TraceGuard", version="0.1.0")
 async def require_access_code(request: Request, call_next):
     """When ACCESS_CODE is set (hosted copy), running tasks and deciding approvals need it."""
     code = os.getenv("ACCESS_CODE")
-    given = request.headers.get("x-access-code", "")
+    given = unquote(request.headers.get("x-access-code", ""))
     if code and request.method == "POST" and not hmac.compare_digest(given.encode(), code.encode()):
         return JSONResponse({"detail": "access code required"}, status_code=401)
     return await call_next(request)

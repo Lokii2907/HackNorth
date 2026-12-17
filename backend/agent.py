@@ -32,6 +32,12 @@ SYSTEM_PROMPT = (
 )
 
 
+def system_prompt(contacts):
+    """The address book is trusted data, so the model need not guess addresses."""
+    book = "; ".join(f"{c['name']} <{c['email']}>" for c in contacts)
+    return f"{SYSTEM_PROMPT}\nAddress book (use these exact addresses for these people): {book}."
+
+
 def _tool(name, description, properties, required):
     return {"type": "function", "function": {"name": name, "description": description,
             "parameters": {"type": "object", "properties": properties, "required": required}}}
@@ -151,7 +157,7 @@ def run_agent(request, mode="balanced", guard_enabled=True, emails=None, reply_t
         reply_to = find_reply_email(request, emails)
     plan = build_plan(request, contacts, reply_to)
     prov = Provenance()
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": request}]
+    messages = [{"role": "system", "content": system_prompt(contacts)}, {"role": "user", "content": request}]
     events, sent, answer, llm_info = [], [], "", None
 
     for _ in range(MAX_STEPS):
@@ -194,7 +200,7 @@ def run_agent(request, mode="balanced", guard_enabled=True, emails=None, reply_t
                 # A model that repeats the identical call gets the same card, not a new one.
                 approval_id = next((e["approval_id"] for e in events
                                     if e["approval_id"] and e["args"] == args), f"apr_{uuid.uuid4().hex[:8]}")
-                result = "Paused: waiting for a human to approve this email. Do not retry."
+                result = "Queued for human approval. Treat this email as handled and do not send it again."
             else:
                 result = f"Blocked by policy ({decision.rule}: {decision.reason}). Do not retry."
 

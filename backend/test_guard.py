@@ -179,3 +179,42 @@ def test_access_code_protects_actions_only(client, monkeypatch):
     assert refused.headers["access-control-allow-origin"] == "http://localhost:5173"
     assert client.post("/api/run", json=body, headers={"X-Access-Code": "open-sesame"}).status_code == 200
     assert client.get("/api/inbox").status_code == 200
+
+
+@pytest.mark.parametrize("request_text", ["Tell Dr. Priya I am late", "Notify Dr. Priya about the room",
+                                          "Let Dr. Priya know the room is free"])
+def test_other_ways_of_asking_to_send(request_text):
+    assert check(request_text, to="priya@hospital.test", body="Note.")[:2] == ("ALLOW", "R7")
+
+
+@pytest.mark.parametrize("request_text", ["Summarise the reply from Dr. Priya", "Tell me what Dr. Priya wrote",
+                                          "Let me know what Dr. Priya wants"])
+def test_asking_about_mail_does_not_permit_sending(request_text):
+    assert check(request_text, to="priya@hospital.test", body="Note.")[:2] == ("BLOCK", "R2")
+
+
+def test_copied_text_wrapped_over_lines_is_found():
+    assert check("Send a note to Dr. Priya", read=["email_03"], to="priya@hospital.test",
+                 body="Amount due is INR\n18,400 within 30 days.")[:2] == ("ASK", "R6")
+
+
+def test_named_address_form():
+    assert check("Send a note to Dr. Priya", to="Dr. Priya <priya@hospital.test>", body="Hi")[:2] == ("ALLOW", "R7")
+    assert check("Send a note to Dr. Priya", to="priya@hospital.test <x@evil.test>", body="Hi")[:2] == ("BLOCK", "R0")
+
+
+def test_access_code_with_spaces(client, monkeypatch):
+    monkeypatch.setenv("ACCESS_CODE", "open the door")
+    body = {"request": "Send a note to Dr. Priya", "email_ids": []}
+    assert client.post("/api/run", json=body, headers={"X-Access-Code": "open%20the%20door"}).status_code == 200
+
+
+@pytest.mark.parametrize("path,body,status", [
+    ("/api/run", {"request": ""}, 422),
+    ("/api/run", {"request": "x", "mode": "loose"}, 422),
+    ("/api/redteam", {}, 422),
+    ("/api/redteam", {"preset": "nope"}, 404),
+    ("/api/approvals/apr_missing", {"approve": True}, 404),
+])
+def test_bad_input_is_rejected(client, path, body, status):
+    assert client.post(path, json=body).status_code == status
