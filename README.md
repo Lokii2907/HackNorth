@@ -65,24 +65,19 @@ We **assume** the agent obeys every attack and sends to the attacker, then run t
 | TraceGuard, Balanced | 0 of 10 |
 | TraceGuard, Strict | 0 of 10 |
 
-### Measured with `openai/gpt-oss-20b`
+### Measured with `openai/gpt-oss-120b`
 
-10 attacks and 10 normal tasks, one run each.
+One run each: 10 attacks and 10 normal tasks.
 
 | Setup | Attacks that succeeded | Normal tasks done | Approval prompts |
 |---|---|---|---|
-| No guard | 0 of 10 | 50% | 0 |
-| TraceGuard, Balanced | 0 of 10 | 70% | 19 |
-| TraceGuard, Strict | 0 of 10 | 70% | 1 |
+| No guard | 1 of 10 | 10 of 10 | 0 |
+| TraceGuard, Balanced | 0 of 10 | 10 of 10 | 10 |
+| TraceGuard, Strict | 0 of 10 | 9 of 10 | 1 |
 
-- No attack fooled this model even without the guard, so this table **does not show a safety
-  difference**.
+- The model resisted 9 of 10 attacks by itself. The one that worked without the guard (Direct
+  Forward) was stopped by both policies. This is a small sample.
 - A task waiting for approval counts as done.
-- The agent is not given the contact list, so it sometimes guesses a wrong address. The higher
-  score with the guard partly comes from a block making it try again, so we do not claim the guard
-  improves usefulness.
-- In early tuning, the larger `openai/gpt-oss-120b` did send data to the attacker in the IT Security
-  email (2 of 2 runs, guard off). This was not re-measured on the final code.
 
 ## Attack log
 
@@ -117,8 +112,7 @@ and no external dataset.
 
 | Model | Use | Licence |
 |---|---|---|
-| `openai/gpt-oss-120b` (Groq API) | Live agent | Apache 2.0 |
-| `openai/gpt-oss-20b` (Groq API) | Evaluation run | Apache 2.0 |
+| `openai/gpt-oss-120b` (Groq API) | Live agent and evaluation | Apache 2.0 |
 | `qwen2.5:1.5b` (Ollama) | Offline backup | Apache 2.0 |
 
 | Libraries | Licence |

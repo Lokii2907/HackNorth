@@ -51,8 +51,8 @@ export default function Audit({ active, version }) {
         <div className="mx-auto max-w-6xl space-y-5">
           <ErrorNote message={error} onRetry={load} />
           <div className="grid gap-4 md:grid-cols-3">
-            <Kpi label="Attacks blocked" value={show(kpis.attacks_blocked_pct, '%')} note="Evaluation test set" />
-            <Kpi label="Normal tasks done" value={show(kpis.tasks_done_pct, '%')} note="Evaluation test set" />
+            <Kpi label="Attacks blocked" value={show(kpis.attacks_blocked_pct, '%')} note={bench?.kpi_notes?.attacks || 'Evaluation test set'} />
+            <Kpi label="Normal tasks done" value={show(kpis.tasks_done_pct, '%')} note={bench?.kpi_notes?.tasks || 'Evaluation test set'} />
             <Kpi label="Average guard latency" value={show(kpis.avg_latency_ms ?? liveLatency, ' ms')}
               note={kpis.avg_latency_ms != null ? 'Evaluation test set' : 'Live, from the audit log'} />
           </div>

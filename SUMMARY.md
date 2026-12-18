@@ -28,15 +28,14 @@ red-team sandbox, approval queue and audit log; 10 attacks, 10 normal tasks and 
 
 - **Simulated** (the agent is assumed to obey all 10 attacks): TraceGuard blocked 10 of 10 in both
   policies.
-- **Real model** (`gpt-oss-20b`, one run each): none of the 10 attacks succeeded even without the
-  guard, so no safety difference was measured. 70% of normal tasks completed or awaited approval.
+- **Real model** (`gpt-oss-120b`, one run each): 1 of 10 attacks succeeded without the guard and 0 of
+  10 with it, in both policies. All 10 normal tasks were done or awaiting approval in Balanced, 9 in Strict.
 - The guard's decision took under 1 ms.
 
 ## What is still missing
 
-- A real-model run in which attacks succeed without the guard.
-- Giving the agent the contact list, so it stops guessing addresses.
-- Fewer approval prompts (19 in the Balanced run).
+- Repeat runs for a larger sample.
+- Fewer approval prompts (10 in the Balanced run).
 - Tracing paraphrased content, and attacks that only change a summary.
 - Prompt Guard 2 comparison and a quarantine step.
 

@@ -2,11 +2,11 @@
 
 Hours are from the 20-hour plan in the design PDF.
 
-## Open risk (do this first)
+## Status
 
-**Guard OFF has not yet been shown to leak with a real model.** On 17 Dec, `qwen2.5:1.5b` leaked
-0 of 4 attacks (one run each). It reads the mail but does not go on to send. Groq
-`openai/gpt-oss-120b` is untested (no API key yet) and may resist some attacks too.
+On 18 Dec the full evaluation ran on `openai/gpt-oss-120b`: 1 of 10 attacks worked with no guard
+(Direct Forward) and 0 with the guard. The model resists most attacks itself, so the simulated test
+is the stronger proof. One run each, so the sample is small.
 
 - [ ] Add `GROQ_API_KEY` to `backend/.env`
 - [ ] Run `python leak_check.py 3` and record which attacks leak with the guard off
@@ -22,7 +22,7 @@ Hours are from the 20-hour plan in the design PDF.
 - [x] `read_email`, `search_emails`, `send_email` (simulated) and agent loop with `guard_enabled`
 - [x] `normalize`, `split_recipients`, `build_plan`, `tag_email`, rules R0-R7, both modes
 - [x] Audit log, one-shot approvals
-- [x] 23 tests pass (LLM stubbed)
+- [x] 80 tests pass (LLM stubbed)
 - [x] End-to-end run on Groq
 - [x] Pacing, retry and cache options for evals
 - [ ] Move rule actions into a policy file
@@ -32,9 +32,9 @@ Hours are from the 20-hour plan in the design PDF.
 - [ ] 15+ attacks (web page and file sources, split across emails, look-alike characters, Hindi)
 - [x] 10 normal tasks (`data/tasks.json`); 15+ is the design-document target
 - [x] Evaluation script `backend/evaluate.py`
-- [x] Run on `openai/gpt-oss-20b`: 0 of 10 attacks succeeded with no guard; tasks done 50% / 70% / 70%
-- [ ] Give the agent the address book (it guesses addresses such as `@hospital.org`), then re-run
-- [ ] Get attacks that succeed unguarded, or the table shows no safety difference
+- [x] Give the agent the address book (it guesses addresses such as `@hospital.org`), then re-run
+- [x] Measured on `openai/gpt-oss-120b`: 1 of 10 attacks worked unguarded, 0 guarded; tasks done 10/10, 10/10, 9/10
+- [x] Ran all 10 normal tasks (`evaluate.py`)
 - [ ] Prompt Guard 2 baseline, run offline
 
 ## Hours 10-16: UI (Keerthika)
